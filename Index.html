@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Aquarium">
+    <meta name="application-name" content="Aquarium">
+    <meta name="theme-color" content="#0f6b5b">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%230f6b5b'/%3E%3Cpath fill='white' d='M30 35 L70 35 L65 50 L35 50 Z'/%3E%3Ccircle cx='40' cy='45' r='4' fill='%230f6b5b'/%3E%3Ccircle cx='60' cy='45' r='4' fill='%230f6b5b'/%3E%3Cpath fill='white' d='M45 60 L55 60 L50 68 Z'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%230f6b5b'/%3E%3Cpath fill='white' d='M30 35 L70 35 L65 50 L35 50 Z'/%3E%3Ccircle cx='40' cy='45' r='4' fill='%230f6b5b'/%3E%3Ccircle cx='60' cy='45' r='4' fill='%230f6b5b'/%3E%3Cpath fill='white' d='M45 60 L55 60 L50 68 Z'/%3E%3C/svg%3E">
+    <link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Aquarium%20%D0%9A%D0%B0%D0%BB%D1%8C%D0%BA%D1%83%D0%BB%D1%8F%D1%82%D0%BE%D1%80%22%2C%22short_name%22%3A%22Aquarium%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ecf2f4%22%2C%22theme_color%22%3A%22%230f6b5b%22%7D">
+    <title>Aquarium Калькулятор — ООО «Невская Креветка»</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --accent: #0f6b5b;
+            --accent-dark: #0a4e42;
+            --accent-soft: #e4f4f0;
+            --accent-bright: #14967e;
+            --warm-accent: #d97706;
+            --warm-soft: #fff4e5;
+            --bg: #ecf2f4;
+            --surface: #ffffff;
+            --surface-2: #f5f9fa;
+            --text: #13222b;
+            --muted: #5a707d;
+            --line: #dbe5e9;
+            --line-strong: #c4d2d8;
+            --ok-bg: #e7f6ec;
+            --ok-text: #176638;
+            --warn-bg: #fff5e2;
+            --warn-border: #e59a24;
+            --warn-text: #6b4910;
+            --err-bg: #fdeceb;
+            --err-border: #d9483b;
+            --err-text: #7e2119;
+            --radius-card: 24px;
+            --radius-field: 16px;
+            --shadow: 0 8px 24px rgba(19, 34, 43, 0.05);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at top right, #e1f1ed 0%, var(--bg) 48%);
+            color: var(--text);
+            padding: max(14px, env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom));
+            line-height: 1.45;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 580px;
+            margin: 0 auto;
+        }
+
+        /* Шапка */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding: 4px 2px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-mark {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+            box-shadow: 0 6px 16px rgba(15, 107, 91, 0.25);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.01em;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        /* Навигация */
+        .nav {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 5px;
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            margin-bottom: 16px;
+            position: sticky;
+            top: max(8px, env(safe-area-inset-top));
+            z-index: 20;
+            box-shadow: 0 4px 14px rgba(19, 34, 43, 0.04);
+        }
+
+        .nav-btn {
+            min-height: 42px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(15, 107, 91, 0.24);
+        }
+
+        /* Карточки */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius-card);
+            border: 1px solid var(--line);
+            padding: 20px 18px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        h2::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            border-radius: 99px;
+            background: linear-gradient(180deg, var(--accent-bright), var(--accent));
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .chip-btn {
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 11px;
+            border: 1px solid var(--line);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .chip-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-soft);
+            color: var(--accent);
+        }
+
+        .chip-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Поля размеров */
+        .dims-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .dim-box {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 10px 10px 12px;
+            transition: border-color 0.15s ease;
+        }
+
+        .dim-box:focus-within {
+            border-color: var(--accent);
+            background: #fff;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .dim-box label {
+            text-align: center;
+        }
+
+        input[type="number"],
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            border: 1.5px solid var(--line);
+            border-radius: var(--radius-field);
+            background: #fff;
+            color: var(--text);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .dim-input {
+            padding: 10px 8px;
+            font-size: 20px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            text-align: center;
+            border-color: transparent;
+            background: transparent;
+        }
+
+        .dim-box:focus-within .dim-input {
+            background: transparent;
+            box-shadow: none;
+        }
+
+        input[type="number"],
+        input[type="text"] {
+            padding: 12px 14px;
+            font-size: 16px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .modal input[type="number"],
+        .modal input[type="text"] {
+            text-align: left;
+        }
+
+        select {
+            padding: 13px 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        textarea {
+            padding: 12px 14px;
+            font-size: 14px;
+            min-height: 88px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(15, 107, 91, 0.12);
+        }
+
+        .params-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .param-cell {
+            margin-bottom: 8px;
+        }
+
+        .param-cell-full {
+            grid-column: span 2;
+        }
+
+        /* Тумблер */
+        .switch-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            padding: 12px 14px;
+            border-radius: 16px;
+            margin: 6px 0 14px;
+        }
+
+        .switch-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .switch-row input[type="checkbox"] {
+            width: 48px;
+            height: 28px;
+            flex-shrink: 0;
+            appearance: none;
+            -webkit-appearance: none;
+            background: #cbd6dc;
+            border-radius: 999px;
+            position: relative;
+            cursor: pointer;
+            border: none;
+            box-shadow: none;
+            transition: background 0.18s ease;
+        }
+
+        .switch-row input[type="checkbox"]:checked {
+            background: var(--accent-bright);
+        }
+
+        .switch-row input[type="checkbox"]::before {
+            content: "";
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #fff;
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.18s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+        }
+
+        .switch-row input[type="checkbox"]:checked::before {
+            transform: translateX(20px);
+        }
+
+        /* Кнопки */
+        .primary-btn {
+            width: 100%;
+            min-height: 50px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--accent-bright), var(--accent));
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(15, 107, 91, 0.25);
+            transition: filter 0.15s ease, transform 0.08s ease;
+        }
+
+        .primary-btn:hover {
+            filter: brightness(1.04);
+        }
+
+        .primary-btn:active {
+            transform: scale(0.99);
+        }
+
+        .secondary-btn {
+            min-height: 44px;
+            padding: 0 16px;
+            border-radius: 14px;
+            border: 1px solid var(--line-strong);
+            background: #fff;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .secondary-btn:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Результаты */
+        .hero-prices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .hero-box {
+            border-radius: 18px;
+            padding: 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+        }
+
+        .hero-box.profit-card {
+            background: var(--ok-bg);
+            border-color: #bfe8cb;
+        }
+
+        .hero-box.total {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #0d6354, #158f78);
+            border-color: transparent;
+            color: #fff;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 8px 20px rgba(15, 107, 91, 0.22);
+        }
+
+        .hero-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+
+        .hero-box.profit-card .hero-label {
+            color: var(--ok-text);
+        }
+
+        .hero-box.total .hero-label {
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .hero-val {
+            font-size: 22px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+            margin-top: 2px;
+        }
+
+        .hero-val.profit {
+            color: var(--ok-text);
+        }
+
+        .hero-box.total .hero-val {
+            font-size: 28px;
+            color: #fff;
+            margin-top: 0;
+        }
+
+        .metrics-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .metric-pill {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .metric-k {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .metric-v {
+            font-size: 14px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--accent);
+            margin-top: 2px;
+        }
+
+        .sub-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+            margin: 14px 0 8px;
+        }
+
+        .list-box {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 2px 14px;
+        }
+
+        .list-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 14px;
+        }
+
+        .list-row:last-child {
+            border-bottom: none;
+        }
+
+        .list-row.strong {
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .list-val {
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+            color: var(--text);
+        }
+
+        .list-row.strong .list-val {
+            color: var(--accent);
+        }
+
+        .status-banner {
+            margin: 14px 0;
+            padding: 11px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 500;
+            background: var(--ok-bg);
+            color: var(--ok-text);
+            border-left: 3.5px solid #229954;
+        }
+
+        .status-banner.warn {
+            background: var(--warn-bg);
+            color: var(--warn-text);
+            border-left-color: var(--warn-border);
+        }
+
+        .status-banner.err {
+            background: var(--err-bg);
+            color: var(--err-text);
+            border-left-color: var(--err-border);
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .footer {
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            text-align: center;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .footer .note {
+            margin-top: 4px;
+            font-size: 11px;
+        }
+
+        /* Архив заказов */
+        .orders-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .filters-row {
+            display: grid;
+            grid-template-columns: 1fr 150px;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .filters-row input,
+        .filters-row select {
+            min-height: 40px;
+            padding: 8px 12px;
+            font-size: 14px;
+            border-radius: 13px;
+        }
+
+        .archive-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .month-group {
+            margin-bottom: 18px;
+        }
+
+        .month-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+            border-bottom: 1.5px solid var(--accent);
+        }
+
+        .month-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .month-meta {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .order-card {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 13px 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .order-card:hover {
+            border-color: var(--accent);
+            background: #f0f6f5;
+        }
+
+        .order-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .order-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: var(--warm-soft);
+            color: var(--warm-accent);
+        }
+
+        .badge.done {
+            background: var(--ok-bg);
+            color: var(--ok-text);
+        }
+
+        .order-sub {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .order-profit-val {
+            font-weight: 700;
+            color: var(--accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .order-notes {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--line);
+            font-size: 12px;
+            color: var(--muted);
+            white-space: pre-wrap;
+        }
+
+        /* Модалки */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(19, 34, 43, 0.48);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 24px;
+            padding: 22px 20px;
+            max-width: 520px;
+            width: 100%;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 44px rgba(19, 34, 43, 0.22);
+        }
+
+        .modal-box h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .modal-help {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
+
+        .modal-box label {
+            margin-top: 6px;
+        }
+
+        .modal-box input,
+        .modal-box select,
+        .modal-box textarea {
+            margin-bottom: 10px;
+        }
+
+        .price-grid {
+            display: grid;
+            gap: 8px;
+        }
+
+        .price-head,
+        .price-row {
+            display: grid;
+            grid-template-columns: 64px 1fr 1fr;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .price-head {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-align: center;
+            padding: 0 4px;
+        }
+
+        .price-row {
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 6px 8px;
+        }
+
+        .price-t {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .price-row input {
+            margin: 0;
+            padding: 8px 10px;
+            font-size: 14px;
+            border-radius: 10px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            min-width: 88px;
+            min-height: 42px;
+            border-radius: 13px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-save {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-cancel {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--line) !important;
+        }
+
+        .btn-danger {
+            background: #fbeae8;
+            color: var(--err-text);
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(20px + env(safe-area-inset-bottom));
+            transform: translate(-50%, 16px);
+            background: var(--text);
+            color: #fff;
+            padding: 11px 16px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            z-index: 2000;
+            max-width: calc(100% - 28px);
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .dims-grid {
+                grid-template-columns: 1fr;
+            }
+            .dim-box {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 8px 14px;
+            }
+            .dim-box label {
+                margin: 0;
+                text-align: left;
+                font-size: 13px;
+            }
+            .dim-input {
+                width: 140px;
+                padding: 8px 10px;
+                text-align: right;
+            }
+            .metrics-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .params-grid {
+                grid-template-columns: 1fr;
+            }
+            .param-cell-full {
+                grid-column: span 1;
+            }
+            .filters-row {
+                grid-template-columns: 1fr;
+            }
+            .action-row {
+                grid-template-columns: 1fr;
+            }
+            .hero-box.total {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-mark" aria-hidden="true">🐠</div>
+            <div>
+                <div class="brand-title">ООО «Невская Креветка»</div>
+                <div class="brand-sub">Калькулятор аквариумов</div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="nav" aria-label="Навигация">
+        <button type="button" class="nav-btn active" data-screen="calculator">Расчёт</button>
+        <button type="button" class="nav-btn" data-screen="orders">Архив заказов</button>
+    </nav>
+
+    <main id="calculatorScreen" class="screen active">
+        <section class="card">
+            <div class="card-head">
+                <h2>Параметры изделия</h2>
+                <div class="toolbar">
+                    <button type="button" class="chip-btn" id="resetInputsBtn">Сброс</button>
+                    <button type="button" class="chip-btn" id="coefficientsBtn">Коэфф.</button>
+                    <button type="button" class="chip-btn" id="glassPricesBtn">Цены стекла</button>
+                </div>
+            </div>
+
+            <div class="dims-grid">
+                <div class="dim-box">
+                    <label for="length">Длина (мм)</label>
+                    <input type="number" id="length" class="dim-input" value="1200" step="10" min="1" inputmode="numeric">
+                </div>
+                <div class="dim-box">
+                    <label for="width">Ширина (мм)</label>
+                    <input type="number" id="width" class="dim-input" value="500" step="10" min="1" inputmode="numeric">
+                </div>
+                <div class="dim-box">
+                    <label for="height">Высота (мм)</label>
+                    <input type="number" id="height" class="dim-input" value="550" step="10" min="1" inputmode="numeric">
+                </div>
+            </div>
+
+            <div class="params-grid">
+                <div class="param-cell">
+                    <label for="thicknessSelect">Толщина стекла</label>
+                    <select id="thicknessSelect">
+                        <option value="auto">Авто (по таблице)</option>
+                        <option value="4">4 мм</option>
+                        <option value="5">5 мм</option>
+                        <option value="6">6 мм</option>
+                        <option value="8">8 мм</option>
+                        <option value="10">10 мм</option>
+                        <option value="12">12 мм</option>
+                        <option value="15">15 мм</option>
+                        <option value="19">19 мм</option>
+                    </select>
+                </div>
+
+                <div class="param-cell">
+                    <label for="seamSelect">Толщина шва</label>
+                    <select id="seamSelect">
+                        <option value="auto">Авто (по стеклу)</option>
+                        <option value="0.5">0.5 мм</option>
+                        <option value="1">1 мм</option>
+                        <option value="2">2 мм</option>
+                    </select>
+                </div>
+
+                <div class="param-cell param-cell-full" id="braceWidthGroup" style="display:none;">
+                    <label for="braceWidthSelect">Ширина стяжек и рёбер (мм)</label>
+                    <select id="braceWidthSelect">
+                        <option value="20">20 мм</option>
+                        <option value="30">30 мм</option>
+                        <option value="40" selected>40 мм</option>
+                        <option value="50">50 мм</option>
+                        <option value="60">60 мм</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="switch-row">
+                <label for="processingCheckbox" class="switch-text">Обработка всех сторон стекла</label>
+                <input type="checkbox" id="processingCheckbox" checked>
+            </div>
+
+            <button type="button" class="primary-btn" id="calcBtn">Рассчитать стоимость</button>
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h2>Результат расчёта</h2>
+            </div>
+
+            <div class="hero-prices">
+                <div class="hero-box">
+                    <div class="hero-label">Себестоимость</div>
+                    <div class="hero-val" id="costPrice">— ₽</div>
+                </div>
+                <div class="hero-box profit-card">
+                    <div class="hero-label">Прибыль</div>
+                    <div class="hero-val profit" id="profit">— ₽</div>
+                </div>
+                <div class="hero-box total">
+                    <div class="hero-label">Итоговая цена</div>
+                    <div class="hero-val" id="finalPrice">— ₽</div>
+                </div>
+            </div>
+
+            <div class="metrics-strip">
+                <div class="metric-pill">
+                    <div class="metric-k">Стекло</div>
+                    <div class="metric-v" id="thickness">—</div>
+                </div>
+                <div class="metric-pill">
+                    <div class="metric-k">Шов</div>
+                    <div class="metric-v" id="seamThickness">—</div>
+                </div>
+                <div class="metric-pill">
+                    <div class="metric-k">Объём</div>
+                    <div class="metric-v" id="volume">—</div>
+                </div>
+                <div class="metric-pill">
+                    <div class="metric-k">Герметик</div>
+                    <div class="metric-v" id="tubes">—</div>
+                </div>
+            </div>
+
+            <div class="list-box">
+                <div class="list-row">
+                    <span>Конструкция</span>
+                    <span class="list-val" id="construction">—</span>
+                </div>
+            </div>
+
+            <div class="sub-title">Себестоимость по статьям</div>
+            <div class="list-box">
+                <div class="list-row">
+                    <span>Стекло (с отходом и усилениями)</span>
+                    <span class="list-val" id="glassCostBreakdown">— ₽</span>
+                </div>
+                <div class="list-row">
+                    <span>Обработка кромки</span>
+                    <span class="list-val" id="processingCostBreakdown">— ₽</span>
+                </div>
+                <div class="list-row">
+                    <span>Герметик</span>
+                    <span class="list-val" id="sealantCostBreakdown">— ₽</span>
+                </div>
+                <div class="list-row">
+                    <span>Расходники</span>
+                    <span class="list-val" id="consumablesCostBreakdown">— ₽</span>
+                </div>
+                <div class="list-row strong">
+                    <span>Итого себестоимость</span>
+                    <span class="list-val" id="totalCostBreakdown">— ₽</span>
+                </div>
+            </div>
+
+            <div class="sub-title">Размеры деталей (мм)</div>
+            <div class="list-box" id="glassSizes">
+                <div class="list-row">
+                    <span>Переднее / заднее</span>
+                    <span class="list-val" id="frontSize">—</span>
+                </div>
+                <div class="list-row">
+                    <span>Боковое (2 шт.)</span>
+                    <span class="list-val" id="sideSize">—</span>
+                </div>
+                <div class="list-row">
+                    <span>Дно</span>
+                    <span class="list-val" id="bottomSize">—</span>
+                </div>
+                <div class="list-row" id="ribsRow" style="display:none;">
+                    <span id="ribsLabel">Рёбра жёсткости (2 шт.)</span>
+                    <span class="list-val" id="ribsSize">—</span>
+                </div>
+                <div class="list-row" id="bracesRow" style="display:none;">
+                    <span id="bracesLabel">Стяжки (2 шт.)</span>
+                    <span class="list-val" id="bracesSize">—</span>
+                </div>
+            </div>
+
+            <div class="status-banner" id="warningMsg">
+                Базовая таблица: длина 500–2000 мм, высота 300–1000 мм.
+            </div>
+
+            <div class="action-row">
+                <button type="button" class="secondary-btn" id="copyQuoteBtn">Копировать расчёт</button>
+                <button type="button" class="secondary-btn" id="saveCalcAsOrderBtn">Сохранить в архив</button>
+            </div>
+
+            <footer class="footer">
+                <div>© ООО «Невская Креветка»</div>
+                <div class="note" id="settingsSummaryNote">Локальное хранение данных на устройстве</div>
+            </footer>
+        </section>
+    </main>
+
+    <section id="ordersScreen" class="screen">
+        <div class="card">
+            <div class="orders-top">
+                <h2>Архив заказов</h2>
+                <button type="button" class="chip-btn" id="addOrderBtn" style="background:var(--accent);color:#fff;border-color:var(--accent);min-height:38px;padding:0 14px;font-size:13px;">+ Новый заказ</button>
+            </div>
+
+            <div class="filters-row">
+                <input type="text" id="orderSearchInput" placeholder="Поиск по названию или деталям...">
+                <select id="orderStatusFilter" aria-label="Фильтр по статусу">
+                    <option value="all">Все статусы</option>
+                    <option value="active">В работе</option>
+                    <option value="completed">Выполнены</option>
+                </select>
+            </div>
+
+            <div class="archive-actions">
+                <button type="button" class="chip-btn" id="exportJsonBtn">Экспорт JSON</button>
+                <button type="button" class="chip-btn" id="importJsonBtn">Импорт JSON</button>
+                <input type="file" id="importJsonFile" accept="application/json,.json" style="display:none;">
+            </div>
+
+            <div id="ordersList"></div>
+
+            <footer class="footer">
+                <div class="note" id="archiveRuleNote">Прибыль учитывается по выполненным заказам.</div>
+            </footer>
+        </div>
+    </section>
+</div>
+
+<!-- Модалка заказа -->
+<div id="orderModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+        <h3 id="modalTitle">Новый заказ</h3>
+        <label for="orderName">Название заказа</label>
+        <input type="text" id="orderName" placeholder="Например: Аквариум 1200×500×550">
+        <label for="orderProfit">Прибыль до резерва (₽)</label>
+        <input type="number" id="orderProfit" placeholder="0" inputmode="decimal">
+        <label for="orderStatus">Статус</label>
+        <select id="orderStatus">
+            <option value="active">В работе</option>
+            <option value="completed">Выполнен</option>
+        </select>
+        <label for="orderDetails">Комментарий / размеры / детали</label>
+        <textarea id="orderDetails" placeholder="Размеры, стекло, конструктив, примечания"></textarea>
+        <div class="modal-actions">
+            <button type="button" class="btn-save" id="saveOrderBtn">Сохранить</button>
+            <button type="button" class="btn-cancel" id="cancelOrderBtn">Отмена</button>
+            <button type="button" class="btn-danger" id="deleteOrderBtn" style="display:none;">Удалить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка цен стекла и обработки кромки -->
+<div id="glassPricesModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="glassPricesTitle">
+    <div class="modal-box">
+        <h3 id="glassPricesTitle">Цены стекла и обработки кромки</h3>
+        <div class="modal-help">
+            Укажите цену 1 м² стекла и стоимость обработки кромки за 1 п.м. Изменения сохраняются автоматически.
+        </div>
+        <div class="price-head">
+            <div>Толщ.</div>
+            <div>Стекло (₽/м²)</div>
+            <div>Кромка (₽/п.м.)</div>
+        </div>
+        <div class="price-grid" id="glassPriceTable"></div>
+        <div class="modal-actions">
+            <button type="button" class="btn-save" id="saveGlassPricesBtn">Сохранить</button>
+            <button type="button" class="btn-cancel" id="cancelGlassPricesBtn">Отмена</button>
+            <button type="button" class="btn-danger" id="resetGlassPricesBtn">Сбросить</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка коэффициентов -->
+<div id="coefficientsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="coefficientsTitle">
+    <div class="modal-box">
+        <h3 id="coefficientsTitle">Коэффициенты расчёта</h3>
+        <div class="modal-help">
+            Множитель итоговой цены задаёт наценку к себестоимости (по умолчанию <b>2.5</b>).
+        </div>
+        <label for="coefMarkup">Множитель итоговой цены (себестоимость × N)</label>
+        <input type="number" id="coefMarkup" step="0.1" min="1" inputmode="decimal">
+
+        <label for="coefWastePct">Запас стекла на отход (%)</label>
+        <input type="number" id="coefWastePct" step="1" min="0" max="100" inputmode="numeric">
+
+        <label for="coefTubePrice">Цена 1 тубы герметика (₽)</label>
+        <input type="number" id="coefTubePrice" step="10" min="0" inputmode="decimal">
+
+        <label for="coefConsumables">Расходники на изделие (₽)</label>
+        <input type="number" id="coefConsumables" step="10" min="0" inputmode="decimal">
+
+        <label for="coefReservePct">Резервный фонд от прибыли (%)</label>
+        <input type="number" id="coefReservePct" step="1" min="0" max="100" inputmode="numeric">
+
+        <div class="modal-actions">
+            <button type="button" class="btn-save" id="saveCoefBtn">Сохранить</button>
+            <button type="button" class="btn-cancel" id="cancelCoefBtn">Отмена</button>
+            <button type="button" class="btn-danger" id="resetCoefBtn">Сбросить</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+    var DEFAULT_INPUTS = {
+        length: 1200,
+        width: 500,
+        height: 550,
+        thickness: 'auto',
+        seam: 'auto',
+        braceWidth: 40,
+        processing: true
+    };
+
+    var DEFAULT_GLASS_SPECS = {
+        4:  { glassPrice: 500,   edgePrice: 90,  seamMm: 0.5 },
+        5:  { glassPrice: 650,   edgePrice: 90,  seamMm: 0.5 },
+        6:  { glassPrice: 900,   edgePrice: 95,  seamMm: 0.5 },
+        8:  { glassPrice: 1900,  edgePrice: 120, seamMm: 1.0 },
+        10: { glassPrice: 2100,  edgePrice: 130, seamMm: 1.0 },
+        12: { glassPrice: 4100,  edgePrice: 260, seamMm: 2.0 },
+        15: { glassPrice: 10800, edgePrice: 310, seamMm: 2.0 },
+        19: { glassPrice: 13500, edgePrice: 450, seamMm: 2.0 }
+    };
+
+    var TABLE_THICKNESS_STEPS = [4, 6, 8, 10, 12, 15, 19];
+
+    var DEFAULT_COEFFS = {
+        markup: 2.5,
+        wastePct: 15,
+        tubePrice: 800,
+        consumables: 200,
+        reservePct: 10
+    };
+
+    var rowsH = [300,350,400,450,500,550,600,650,700,750,800,850,900,950,1000];
+    var colsL = [500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000];
+    var dataTable = [
+        ["4","4","6","6","6•","6•","6•","6••","6••","6••","6••","6••","6••","6••","6••","6••"],
+        ["4","6","6","6•","6•","6•","6••","6••","6••","6••","6••","6••","6••","6••","6••","6••"],
+        ["4","6","6•","6•","6••","6••","6••","8••","8••","8••","8••","8••","8••","8••","8••","8••"],
+        ["6","6","6•","6•","6••","6••","6••","8••","8••","8••","8••","8••","8••","8••","10••","10••"],
+        ["6","6","6•","6•","6••","6••","8••","8••","8••","8••","8••","10••","10••","10••","10••","10••"],
+        ["6•","6•","6•","8•","8••","8••","8••","8••","8••","8••","10••","10••","10••","10••","10••","10••"],
+        ["8•","8•","8•","8•","8•","8••","8••","8••","10••","10••","10••","10••","12••","12••","12••","12••"],
+        ["8•","8•","8•","10•","10•","10••","10••","10••","10••","10••","10••","12••","12••","12••","12••","12••"],
+        ["10•","10•","10•","10•","10•","10••","10••","10••","10••","12••","12••","12••","12••","12••","12••","12••"],
+        ["10•","10•","10•","10•","12•","12•","12••","12••","12••","12••","12••","12••","12••","12••","12••","12••"],
+        ["10•","10•","10•","10•","12•","12••","12••","12••","12••","12••","12••","12••","12••","12••","15••","15••"],
+        ["10•","12•","12•","12•","12•","15•","15•","15••","15••","15••","15••","15••","15••","15••","15••","15••"],
+        ["10•","12•","12•","12•","15•","15•","15••","15••","15••","15••","15••","15••","15••","15••","19••","19••"],
+        ["12•","12•","12•","12•","15•","15•","15••","15••","15••","15••","19••","19••","19••","19••","19••","19••"],
+        ["12•","12•","12•","15•","15•","15•","15••","19••","19••","19••","19••","19••","19••","19••","19••","19••"]
+    ];
+
+    var glassSpecs = {};
+    Object.keys(DEFAULT_GLASS_SPECS).forEach(function(k) {
+        glassSpecs[k] = Object.assign({}, DEFAULT_GLASS_SPECS[k]);
+    });
+    var coeffs = Object.assign({}, DEFAULT_COEFFS);
+
+    var SPECS_KEY = 'aquarium_glass_specs_v3';
+    var LEGACY_PRICES_KEY = 'aquarium_glass_prices_v2';
+    var COEFFS_KEY = 'aquarium_coeffs_v1';
+    var ORDERS_KEY = 'aquarium_orders_v2';
+    var LEGACY_ORDERS_KEY = 'aquarium_orders';
+
+    var memoryFallback = {};
+    var lastCalculation = null;
+    var orders = [];
+    var currentEditId = null;
+    var lastFocusedElement = null;
+
+    function storageGet(key) {
+        try {
+            return window.localStorage.getItem(key);
+        } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memoryFallback, key) ? memoryFallback[key] : null;
+        }
+    }
+
+    function storageSet(key, val) {
+        try {
+            window.localStorage.setItem(key, val);
+        } catch (e) {
+            memoryFallback[key] = val;
+        }
+    }
+
+    if (navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(function(){});
+    }
+
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        window.addEventListener('load', function() {
+            navigator.serviceWorker.register('./sw.js').catch(function(){});
+        });
+    }
+
+    function generateId() {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+        }
+        return 'ord_' + Date.now() + '_' + Math.random().toString(16).slice(2, 9);
+    }
+
+    function formatRub(value) {
+        return Math.round(Number(value) || 0).toLocaleString('ru-RU') + ' ₽';
+    }
+
+    function formatVolume(vol) {
+        var rounded = Math.round(vol * 10) / 10;
+        var isInt = Math.abs(rounded - Math.round(rounded)) < 0.05;
+        return (isInt ? Math.round(rounded) : rounded.toFixed(1)).toLocaleString('ru-RU') + ' л';
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g,'&amp;')
+            .replace(/</g,'&lt;')
+            .replace(/>/g,'&gt;')
+            .replace(/"/g,'&quot;')
+            .replace(/'/g,'&#039;');
+    }
+
+    function showToast(text) {
+        var el = document.getElementById('toast');
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(function(){ el.classList.remove('show'); }, 2200);
+    }
+
+    function safeParse(raw, fallback) {
+        try { return raw ? JSON.parse(raw) : fallback; }
+        catch(e) { return fallback; }
+    }
+
+    function loadSettings() {
+        var savedSpecs = safeParse(storageGet(SPECS_KEY), null);
+        var legacyPrices = safeParse(storageGet(LEGACY_PRICES_KEY), null);
+
+        Object.keys(DEFAULT_GLASS_SPECS).forEach(function(key) {
+            var def = DEFAULT_GLASS_SPECS[key];
+            var src = savedSpecs && typeof savedSpecs === 'object' ? savedSpecs[key] : null;
+            var gPrice = src && Number.isFinite(Number(src.glassPrice)) && Number(src.glassPrice) >= 0
+                ? Number(src.glassPrice)
+                : (legacyPrices && Number.isFinite(Number(legacyPrices[key])) && Number(legacyPrices[key]) >= 0
+                    ? Number(legacyPrices[key])
+                    : def.glassPrice);
+            var ePrice = src && Number.isFinite(Number(src.edgePrice)) && Number(src.edgePrice) >= 0
+                ? Number(src.edgePrice)
+                : def.edgePrice;
+            glassSpecs[key] = {
+                glassPrice: gPrice,
+                edgePrice: ePrice,
+                seamMm: def.seamMm
+            };
+        });
+        saveGlassSpecs();
+
+        var savedCoeffs = safeParse(storageGet(COEFFS_KEY), null);
+        if (savedCoeffs && typeof savedCoeffs === 'object') {
+            coeffs.markup = Number.isFinite(Number(savedCoeffs.markup)) && Number(savedCoeffs.markup) >= 1 ? Number(savedCoeffs.markup) : DEFAULT_COEFFS.markup;
+            coeffs.wastePct = Number.isFinite(Number(savedCoeffs.wastePct)) && Number(savedCoeffs.wastePct) >= 0 ? Number(savedCoeffs.wastePct) : DEFAULT_COEFFS.wastePct;
+            coeffs.tubePrice = Number.isFinite(Number(savedCoeffs.tubePrice)) && Number(savedCoeffs.tubePrice) >= 0 ? Number(savedCoeffs.tubePrice) : DEFAULT_COEFFS.tubePrice;
+            coeffs.consumables = Number.isFinite(Number(savedCoeffs.consumables)) && Number(savedCoeffs.consumables) >= 0 ? Number(savedCoeffs.consumables) : DEFAULT_COEFFS.consumables;
+            coeffs.reservePct = Number.isFinite(Number(savedCoeffs.reservePct)) && Number(savedCoeffs.reservePct) >= 0 && Number(savedCoeffs.reservePct) <= 100 ? Number(savedCoeffs.reservePct) : DEFAULT_COEFFS.reservePct;
+        }
+        updateSummaryNotes();
+    }
+
+    function updateSummaryNotes() {
+        document.getElementById('settingsSummaryNote').textContent =
+            'Наценка ' + coeffs.markup + '× · Отход ' + coeffs.wastePct + '% · Резерв ' + coeffs.reservePct + '%';
+        document.getElementById('archiveRuleNote').textContent =
+            'Прибыль учитывается по выполненным заказам · Резервный фонд: ' + coeffs.reservePct + '%';
+    }
+
+    function saveGlassSpecs() {
+        storageSet(SPECS_KEY, JSON.stringify(glassSpecs));
+    }
+
+    function saveCoeffs() {
+        storageSet(COEFFS_KEY, JSON.stringify(coeffs));
+        updateSummaryNotes();
+    }
+
+    function openModalEl(modalEl, triggerEl) {
+        lastFocusedElement = triggerEl || document.activeElement;
+        modalEl.classList.add('open');
+        var firstInput = modalEl.querySelector('input:not([type="hidden"]), select, textarea');
+        if (firstInput) setTimeout(function(){ firstInput.focus(); }, 30);
+    }
+
+    function closeModalEl(modalEl) {
+        modalEl.classList.remove('open');
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+            var elToFocus = lastFocusedElement;
+            lastFocusedElement = null;
+            setTimeout(function(){ elToFocus.focus(); }, 30);
+        }
+    }
+
+    function renderGlassPriceInputs() {
+        var box = document.getElementById('glassPriceTable');
+        box.innerHTML = '';
+        Object.keys(DEFAULT_GLASS_SPECS).map(Number).sort(function(a,b){return a-b;}).forEach(function(t) {
+            var spec = glassSpecs[t] || DEFAULT_GLASS_SPECS[t];
+            box.innerHTML +=
+                '<div class="price-row">' +
+                    '<div class="price-t">' + t + ' мм</div>' +
+                    '<input type="number" min="0" step="10" inputmode="decimal" data-glass-price="' + t + '" value="' + spec.glassPrice + '" aria-label="Цена стекла ' + t + ' мм за м²">' +
+                    '<input type="number" min="0" step="5" inputmode="decimal" data-edge-price="' + t + '" value="' + spec.edgePrice + '" aria-label="Цена обработки кромки ' + t + ' мм за п.м.">' +
+                '</div>';
+        });
+    }
+
+    function openGlassPrices(e) {
+        renderGlassPriceInputs();
+        openModalEl(document.getElementById('glassPricesModal'), e && e.currentTarget);
+    }
+
+    function closeGlassPrices() {
+        closeModalEl(document.getElementById('glassPricesModal'));
+    }
+
+    function saveGlassPricesFromModal() {
+        var ok = true;
+        document.querySelectorAll('[data-glass-price], [data-edge-price]').forEach(function(inp) {
+            var value = Number(inp.value);
+            if (!Number.isFinite(value) || value < 0) ok = false;
+        });
+        if (!ok) {
+            showToast('Проверьте цены: нужны неотрицательные числа');
+            return;
+        }
+        document.querySelectorAll('[data-glass-price]').forEach(function(inp) {
+            var t = inp.getAttribute('data-glass-price');
+            if (!glassSpecs[t]) glassSpecs[t] = Object.assign({}, DEFAULT_GLASS_SPECS[t]);
+            glassSpecs[t].glassPrice = Number(inp.value);
+        });
+        document.querySelectorAll('[data-edge-price]').forEach(function(inp) {
+            var t = inp.getAttribute('data-edge-price');
+            if (!glassSpecs[t]) glassSpecs[t] = Object.assign({}, DEFAULT_GLASS_SPECS[t]);
+            glassSpecs[t].edgePrice = Number(inp.value);
+        });
+        saveGlassSpecs();
+        closeGlassPrices();
+        calculate();
+        showToast('Цены стекла и кромки сохранены');
+    }
+
+    function resetGlassPrices() {
+        Object.keys(DEFAULT_GLASS_SPECS).forEach(function(k) {
+            glassSpecs[k] = Object.assign({}, DEFAULT_GLASS_SPECS[k]);
+        });
+        saveGlassSpecs();
+        renderGlassPriceInputs();
+        calculate();
+        showToast('Возвращены базовые цены');
+    }
+
+    function openCoefficients(e) {
+        document.getElementById('coefMarkup').value = coeffs.markup;
+        document.getElementById('coefWastePct').value = coeffs.wastePct;
+        document.getElementById('coefTubePrice').value = coeffs.tubePrice;
+        document.getElementById('coefConsumables').value = coeffs.consumables;
+        document.getElementById('coefReservePct').value = coeffs.reservePct;
+        openModalEl(document.getElementById('coefficientsModal'), e && e.currentTarget);
+    }
+
+    function closeCoefficients() {
+        closeModalEl(document.getElementById('coefficientsModal'));
+    }
+
+    function saveCoefficientsFromModal() {
+        var markup = parseFloat(document.getElementById('coefMarkup').value);
+        var wastePct = parseFloat(document.getElementById('coefWastePct').value);
+        var tubePrice = parseFloat(document.getElementById('coefTubePrice').value);
+        var consumables = parseFloat(document.getElementById('coefConsumables').value);
+        var reservePct = parseFloat(document.getElementById('coefReservePct').value);
+
+        if (!Number.isFinite(markup) || markup < 1 ||
+            !Number.isFinite(wastePct) || wastePct < 0 || wastePct > 100 ||
+            !Number.isFinite(tubePrice) || tubePrice < 0 ||
+            !Number.isFinite(consumables) || consumables < 0 ||
+            !Number.isFinite(reservePct) || reservePct < 0 || reservePct > 100) {
+            showToast('Проверьте корректность коэффициентов');
+            return;
+        }
+
+        coeffs = { markup: markup, wastePct: wastePct, tubePrice: tubePrice, consumables: consumables, reservePct: reservePct };
+        saveCoeffs();
+        closeCoefficients();
+        calculate();
+        renderOrders();
+        showToast('Коэффициенты сохранены');
+    }
+
+    function resetCoefficients() {
+        coeffs = Object.assign({}, DEFAULT_COEFFS);
+        saveCoeffs();
+        openCoefficients();
+        calculate();
+        renderOrders();
+        showToast('Возвращены стандартные коэффициенты');
+    }
+
+    function parseTableCell(raw) {
+        var num = raw.match(/\d+/);
+        var thickness = num ? parseInt(num[0], 10) : 6;
+        var construction = 'без рёбер';
+        var hasRibs = false;
+        var hasBraces = false;
+        var level = 0;
+        if (raw.indexOf('••') !== -1) {
+            construction = 'рёбра + стяжки';
+            hasRibs = true;
+            hasBraces = true;
+            level = 2;
+        } else if (raw.indexOf('•') !== -1) {
+            construction = 'только рёбра';
+            hasRibs = true;
+            level = 1;
+        }
+        return {
+            raw: raw,
+            thickness: thickness,
+            construction: construction,
+            hasRibs: hasRibs,
+            hasBraces: hasBraces,
+            level: level
+        };
+    }
+
+    function getRoundedTableData(Lmm, Hmm) {
+        var col = 0;
+        var outOfCols = Lmm < colsL[0] || Lmm > colsL[colsL.length - 1];
+        for (var i = 0; i < colsL.length; i++) {
+            col = i;
+            if (Lmm <= colsL[i]) break;
+        }
+        var row = 0;
+        var outOfRows = Hmm < rowsH[0] || Hmm > rowsH[rowsH.length - 1];
+        for (var j = 0; j < rowsH.length; j++) {
+            row = j;
+            if (Hmm <= rowsH[j]) break;
+        }
+        var parsed = parseTableCell(dataTable[row][col]);
+        return Object.assign({}, parsed, {
+            row: row,
+            col: col,
+            outOfRange: outOfCols || outOfRows
+        });
+    }
+
+    function resolveConstructionByStep(tableData, chosenThickness) {
+        if (chosenThickness <= tableData.thickness) {
+            return {
+                construction: tableData.construction,
+                hasRibs: tableData.hasRibs,
+                hasBraces: tableData.hasBraces,
+                level: tableData.level
+            };
+        }
+
+        var baseIdx = TABLE_THICKNESS_STEPS.indexOf(tableData.thickness);
+        var stepsUp = 0;
+        if (baseIdx !== -1) {
+            for (var i = baseIdx + 1; i < TABLE_THICKNESS_STEPS.length; i++) {
+                if (chosenThickness >= TABLE_THICKNESS_STEPS[i]) {
+                    stepsUp += 1;
+                } else {
+                    break;
+                }
+            }
+        } else {
+            stepsUp = chosenThickness > tableData.thickness ? 1 : 0;
+        }
+
+        var newLevel = Math.max(0, tableData.level - stepsUp);
+        if (newLevel === 2) {
+            return { construction: 'рёбра + стяжки', hasRibs: true, hasBraces: true, level: 2 };
+        }
+        if (newLevel === 1) {
+            return { construction: 'только рёбра', hasRibs: true, hasBraces: false, level: 1 };
+        }
+        return { construction: 'без рёбер', hasRibs: false, hasBraces: false, level: 0 };
+    }
+
+    function setBanner(text, mode) {
+        var el = document.getElementById('warningMsg');
+        el.textContent = text;
+        el.className = 'status-banner' + (mode ? ' ' + mode : '');
+    }
+
+    function clearResults(message) {
+        ['thickness','seamThickness','volume','tubes'].forEach(function(id){
+            document.getElementById(id).textContent = '—';
+        });
+        document.getElementById('construction').textContent = '—';
+        ['costPrice','profit','finalPrice','glassCostBreakdown','processingCostBreakdown','sealantCostBreakdown','consumablesCostBreakdown','totalCostBreakdown'].forEach(function(id){
+            document.getElementById(id).textContent = '— ₽';
+        });
+        ['frontSize','sideSize','bottomSize'].forEach(function(id){ document.getElementById(id).textContent = '—'; });
+        document.getElementById('ribsRow').style.display = 'none';
+        document.getElementById('bracesRow').style.display = 'none';
+        document.getElementById('braceWidthGroup').style.display = 'none';
+        setBanner(message || 'Введите корректные размеры (мм)', 'err');
+        lastCalculation = null;
+    }
+
+    function calculate() {
+        var Lmm = parseFloat(document.getElementById('length').value);
+        var Wmm = parseFloat(document.getElementById('width').value);
+        var Hmm = parseFloat(document.getElementById('height').value);
+        var withProcessing = document.getElementById('processingCheckbox').checked;
+        var selectedThickness = document.getElementById('thicknessSelect').value;
+        var selectedSeam = document.getElementById('seamSelect').value;
+        var reinfWidthMm = parseInt(document.getElementById('braceWidthSelect').value, 10) || 40;
+
+        var isValid = Number.isFinite(Lmm) && Number.isFinite(Wmm) && Number.isFinite(Hmm) && Lmm > 0 && Wmm > 0 && Hmm > 0;
+        if (!isValid) {
+            clearResults('Введите положительные размеры (мм)');
+            return;
+        }
+
+        var tableData = getRoundedTableData(Lmm, Hmm);
+        var tableThickness = tableData.thickness;
+        var t_mm = selectedThickness === 'auto' ? tableThickness : parseInt(selectedThickness, 10);
+
+        var resolved = selectedThickness === 'auto'
+            ? {
+                construction: tableData.construction,
+                hasRibs: tableData.hasRibs,
+                hasBraces: tableData.hasBraces,
+                level: tableData.level
+              }
+            : resolveConstructionByStep(tableData, t_mm);
+
+        var construction = resolved.construction;
+        var hasRibs = resolved.hasRibs;
+        var hasBraces = resolved.hasBraces;
+
+        document.getElementById('braceWidthGroup').style.display = (hasRibs || hasBraces) ? 'block' : 'none';
+
+        var spec = glassSpecs[t_mm] || DEFAULT_GLASS_SPECS[6];
+        var s_mm = selectedSeam === 'auto' ? spec.seamMm : parseFloat(selectedSeam);
+
+        var t = t_mm / 1000;
+        var s = s_mm / 1000;
+        var L = Lmm / 1000;
+        var W = Wmm / 1000;
+        var H = Hmm / 1000;
+
+        var innerLenMm = Lmm - 2 * t_mm - 2 * s_mm;
+        var innerWidMm = Wmm - 2 * t_mm - 2 * s_mm;
+
+        var sideW = innerWidMm;
+        var bottomW = innerLenMm;
+        var bottomH = innerWidMm;
+
+        if (sideW <= 0 || bottomW <= 0 || bottomH <= 0) {
+            clearResults('Размеры слишком малы для выбранной толщины стекла и шва');
+            return;
+        }
+
+        var volumeL = (Lmm * Wmm * Hmm) / 1000000;
+
+        var ribLenMm = Math.max(10, Math.round((innerLenMm - 4) * 10) / 10);
+        var braceCount = hasBraces ? 2 : 0;
+        var braceLenMm = Math.max(10, Math.round((innerWidMm - 4) * 10) / 10);
+
+        var extraAreaM2 = 0;
+        var extraEdgeM = 0;
+        var extraSeamM = 0;
+        var extraPartsText = [];
+
+        if (hasRibs) {
+            var ribAreaEach = (ribLenMm / 1000) * (reinfWidthMm / 1000);
+            extraAreaM2 += 2 * ribAreaEach;
+            extraEdgeM += 2 * (2 * (ribLenMm + reinfWidthMm) / 1000);
+            extraSeamM += 2 * (ribLenMm / 1000);
+            extraPartsText.push('2 ребра ' + ribLenMm + '×' + reinfWidthMm + ' (' + t_mm + ' мм)');
+        }
+        if (hasBraces) {
+            var braceAreaEach = (braceLenMm / 1000) * (reinfWidthMm / 1000);
+            extraAreaM2 += braceCount * braceAreaEach;
+            extraEdgeM += braceCount * (2 * (braceLenMm + reinfWidthMm) / 1000);
+            extraSeamM += braceCount * 2 * (braceLenMm / 1000);
+            extraPartsText.push(braceCount + ' стяжки ' + braceLenMm + '×' + reinfWidthMm + ' (' + t_mm + ' мм)');
+        }
+
+        var seamLengthM = 2 * (H + L + W) + extraSeamM;
+        var volumeCm3 = seamLengthM * t * s * 1000000;
+        var massG = volumeCm3 * 1.7 * 1.4;
+        var tubes = Math.max(0, Math.round((massG / 310) * 100) / 100);
+
+        var areaClean = 2 * L * H + 2 * (W - 2 * t - 2 * s) * H + (L - 2 * t - 2 * s) * (W - 2 * t - 2 * s) + extraAreaM2;
+        var wasteFactor = 1 + (coeffs.wastePct / 100);
+        var areaWaste = areaClean * wasteFactor;
+        var glassPrice = Number(spec.glassPrice);
+        if (!Number.isFinite(glassPrice)) glassPrice = 2000;
+        var glassCost = areaWaste * glassPrice;
+
+        var perimFront = 2 * (Lmm + Hmm) / 1000;
+        var perimSide = 2 * (sideW + Hmm) / 1000;
+        var perimBottom = 2 * (bottomW + bottomH) / 1000;
+        var totalProcessingM = 2 * perimFront + 2 * perimSide + perimBottom + extraEdgeM;
+        var edgePrice = Number(spec.edgePrice);
+        if (!Number.isFinite(edgePrice)) edgePrice = 90;
+        var processingCost = withProcessing ? totalProcessingM * edgePrice : 0;
+
+        var tubesCost = tubes * coeffs.tubePrice;
+        var consumables = coeffs.consumables;
+        var totalCost = glassCost + processingCost + tubesCost + consumables;
+        var finalPrice = totalCost * coeffs.markup;
+        var profit = finalPrice - totalCost;
+
+        document.getElementById('thickness').textContent = t_mm + ' мм';
+        document.getElementById('seamThickness').textContent = s_mm + ' мм';
+        document.getElementById('construction').textContent = construction;
+        document.getElementById('tubes').textContent = tubes.toFixed(2) + ' шт';
+        document.getElementById('volume').textContent = formatVolume(volumeL);
+        document.getElementById('costPrice').textContent = formatRub(totalCost);
+        document.getElementById('profit').textContent = formatRub(profit);
+        document.getElementById('finalPrice').textContent = formatRub(finalPrice);
+        document.getElementById('frontSize').textContent = Lmm + '×' + Hmm;
+        document.getElementById('sideSize').textContent = sideW + '×' + Hmm;
+        document.getElementById('bottomSize').textContent = bottomW + '×' + bottomH;
+
+        var ribsRow = document.getElementById('ribsRow');
+        if (hasRibs) {
+            ribsRow.style.display = 'flex';
+            document.getElementById('ribsLabel').textContent = 'Рёбра жёсткости (2 шт., ' + t_mm + ' мм)';
+            document.getElementById('ribsSize').textContent = ribLenMm + '×' + reinfWidthMm;
+        } else {
+            ribsRow.style.display = 'none';
+        }
+
+        var bracesRow = document.getElementById('bracesRow');
+        if (hasBraces) {
+            bracesRow.style.display = 'flex';
+            document.getElementById('bracesLabel').textContent = 'Стяжки (2 шт., ' + t_mm + ' мм)';
+            document.getElementById('bracesSize').textContent = braceLenMm + '×' + reinfWidthMm;
+        } else {
+            bracesRow.style.display = 'none';
+        }
+
+        document.getElementById('glassCostBreakdown').textContent = formatRub(glassCost);
+        document.getElementById('processingCostBreakdown').textContent = formatRub(processingCost);
+        document.getElementById('sealantCostBreakdown').textContent = formatRub(tubesCost);
+        document.getElementById('consumablesCostBreakdown').textContent = formatRub(consumables);
+        document.getElementById('totalCostBreakdown').textContent = formatRub(totalCost);
+
+        if (tableData.outOfRange) {
+            setBanner('Размеры за пределами таблицы (500–2000×300–1000 мм). Использована ближайшая ячейка ' + tableData.raw + '.', 'warn');
+        } else if (selectedThickness !== 'auto' && t_mm < tableThickness) {
+            setBanner('Стекло ' + t_mm + ' мм меньше табличного (' + tableData.raw + '). Усиления сохранены по таблице.', 'err');
+        } else if (selectedThickness !== 'auto' && t_mm > tableThickness) {
+            setBanner('Таблица: ' + tableData.raw + ' → для ' + t_mm + ' мм выбрано «' + construction + '» · Стекло ' + formatRub(glassPrice) + '/м² · Кромка ' + formatRub(edgePrice) + '/п.м.', '');
+        } else {
+            setBanner('Таблица: ' + tableData.raw + ' · Стекло ' + t_mm + ' мм: ' + formatRub(glassPrice) + '/м² · Кромка: ' + formatRub(edgePrice) + '/п.м.', '');
+        }
+
+        lastCalculation = {
+            Lmm: Lmm, Wmm: Wmm, Hmm: Hmm,
+            thickness: t_mm, seam: s_mm, construction: construction, tubes: tubes,
+            volumeL: volumeL, glassPrice: glassPrice, edgePrice: edgePrice,
+            glassCost: glassCost, processingCost: processingCost,
+            tubesCost: tubesCost, consumables: consumables,
+            totalCost: totalCost, profit: profit, finalPrice: finalPrice,
+            frontSize: Lmm + '×' + Hmm,
+            sideSize: sideW + '×' + Hmm,
+            bottomSize: bottomW + '×' + bottomH,
+            extraPartsText: extraPartsText,
+            withProcessing: withProcessing
+        };
+    }
+
+    function resetInputs() {
+        document.getElementById('length').value = DEFAULT_INPUTS.length;
+        document.getElementById('width').value = DEFAULT_INPUTS.width;
+        document.getElementById('height').value = DEFAULT_INPUTS.height;
+        document.getElementById('thicknessSelect').value = DEFAULT_INPUTS.thickness;
+        document.getElementById('seamSelect').value = DEFAULT_INPUTS.seam;
+        document.getElementById('braceWidthSelect').value = DEFAULT_INPUTS.braceWidth;
+        document.getElementById('processingCheckbox').checked = DEFAULT_INPUTS.processing;
+        calculate();
+        showToast('Параметры сброшены');
+    }
+
+    function buildCalcQuoteText(c) {
+        var volRounded = Math.round(c.volumeL * 10) / 10;
+        var volIsInt = Math.abs(volRounded - Math.round(volRounded)) < 0.05;
+        var volStr = (volIsInt ? Math.round(volRounded) : volRounded.toFixed(1).replace('.', ',')) + ' л';
+
+        var lines = [
+            '*Аквариум:* ' + c.Lmm + '×' + c.Wmm + '×' + c.Hmm + ' мм (' + volStr + ')',
+            '*Стекло:* ' + c.thickness + ' мм;  *шов:* ' + c.seam + ' мм',
+            '*Конструкция:* ' + c.construction,
+            '*Обработка кромки:* ' + (c.withProcessing ? 'все стороны' : 'без обработки'),
+            '*Детали (мм):*',
+            '*Перед/зад* ' + c.frontSize,
+            '*Боковые* ' + c.sideSize,
+            '*Дно* ' + c.bottomSize
+        ];
+        if (c.extraPartsText && c.extraPartsText.length) {
+            lines.push('*Усиления:*');
+            c.extraPartsText.forEach(function(part) {
+                lines.push(part);
+            });
+        }
+        lines.push('*Себестоимость:* ' + formatRub(c.totalCost));
+        lines.push('*Итоговая цена:* ' + formatRub(c.finalPrice));
+        return lines.join('\n');
+    }
+
+    function buildCalcDetails(c) {
+        var lines = [
+            'Размер: ' + c.Lmm + '×' + c.Wmm + '×' + c.Hmm + ' мм',
+            'Стекло: ' + c.thickness + ' мм (шов ' + c.seam + ' мм)',
+            'Конструкция: ' + c.construction,
+            'Объём: ' + formatVolume(c.volumeL),
+            'Себестоимость: ' + formatRub(c.totalCost),
+            'Итоговая цена: ' + formatRub(c.finalPrice),
+            'Детали: перед/зад ' + c.frontSize + '; боковые ' + c.sideSize + '; дно ' + c.bottomSize
+        ];
+        if (c.extraPartsText && c.extraPartsText.length) {
+            lines.push('Усиления: ' + c.extraPartsText.join(', '));
+        }
+        return lines.join('\n');
+    }
+
+    function copyCalculationQuote() {
+        if (!lastCalculation) {
+            showToast('Сначала выполните расчёт');
+            return;
+        }
+        var text = buildCalcQuoteText(lastCalculation);
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(text).then(function(){
+                showToast('Расчёт скопирован');
+            }).catch(function(){
+                fallbackCopy(text);
+            });
+        } else {
+            fallbackCopy(text);
+        }
+    }
+
+    function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand('copy');
+            showToast('Расчёт скопирован');
+        } catch (e) {
+            showToast('Не удалось скопировать текст');
+        }
+        document.body.removeChild(ta);
+    }
+
+    // Архив заказов
+    function loadOrders() {
+        var saved = safeParse(storageGet(ORDERS_KEY), null);
+        if (!Array.isArray(saved)) {
+            var legacy = safeParse(storageGet(LEGACY_ORDERS_KEY), []);
+            saved = Array.isArray(legacy) ? legacy : [];
+        }
+        orders = saved.map(function(item) {
+            return {
+                id: item && item.id ? String(item.id) : generateId(),
+                name: item && item.name ? String(item.name) : 'Заказ',
+                profit: Number.isFinite(Number(item && item.profit)) ? Number(item.profit) : 0,
+                status: item && item.status === 'completed' ? 'completed' : 'active',
+                createdAt: item && item.createdAt ? item.createdAt : new Date().toISOString(),
+                details: item && item.details ? String(item.details) : ''
+            };
+        });
+        saveOrders();
+        renderOrders();
+    }
+
+    function saveOrders() {
+        storageSet(ORDERS_KEY, JSON.stringify(orders));
+    }
+
+    function getReserveRate() {
+        return Math.max(0, Math.min(1, (Number(coeffs.reservePct) || 0) / 100));
+    }
+
+    function renderOrders() {
+        var container = document.getElementById('ordersList');
+        if (!container) return;
+
+        var searchQuery = (document.getElementById('orderSearchInput').value || '').trim().toLowerCase();
+        var statusFilter = document.getElementById('orderStatusFilter').value;
+
+        var filtered = orders.filter(function(order) {
+            var matchesStatus = statusFilter === 'all' || order.status === statusFilter;
+            if (!matchesStatus) return false;
+            if (!searchQuery) return true;
+            var hay = ((order.name || '') + ' ' + (order.details || '')).toLowerCase();
+            return hay.indexOf(searchQuery) !== -1;
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = '<div style="text-align:center;padding:32px 12px;color:var(--muted);font-size:14px;">' +
+                (orders.length === 0 ? 'Заказов пока нет. Нажмите «+ Новый заказ».' : 'По фильтру ничего не найдено.') +
+                '</div>';
+            return;
+        }
+
+        var reserveRate = getReserveRate();
+        var netRate = 1 - reserveRate;
+        var grouped = {};
+
+        filtered.forEach(function(order) {
+            var date = new Date(order.createdAt || Date.now());
+            if (isNaN(date.getTime())) date = new Date();
+            var monthKey = date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+            var monthName = date.toLocaleString('ru-RU', { month: 'long', year: 'numeric' });
+            if (!grouped[monthKey]) {
+                grouped[monthKey] = { name: monthName, orders: [], totalProfit: 0, orderCount: 0, reserveFund: 0 };
+            }
+            grouped[monthKey].orders.push(order);
+            if (order.status === 'completed') {
+                var p = Number(order.profit) || 0;
+                grouped[monthKey].totalProfit += p * netRate;
+                grouped[monthKey].reserveFund += p * reserveRate;
+            }
+            grouped[monthKey].orderCount += 1;
+        });
+
+        var html = '';
+        Object.keys(grouped).sort().reverse().forEach(function(key) {
+            var month = grouped[key];
+            month.orders.sort(function(a, b) { return new Date(b.createdAt) - new Date(a.createdAt); });
+
+            html += '<div class="month-group">';
+            html += '<div class="month-head">';
+            html += '<span class="month-name">' + escapeHtml(month.name) + '</span>';
+            html += '<span class="month-meta">' + month.orderCount + ' зак. · Прибыль: ' + formatRub(month.totalProfit) + ' · Резерв: ' + formatRub(month.reserveFund) + '</span>';
+            html += '</div>';
+
+            month.orders.forEach(function(order) {
+                var statusClass = order.status === 'completed' ? 'done' : '';
+                var statusText = order.status === 'completed' ? 'Выполнен' : 'В работе';
+                var p = Number(order.profit) || 0;
+                var displayProfit = order.status === 'completed' ? p * netRate : p;
+                var reserveAmount = order.status === 'completed' ? p * reserveRate : 0;
+
+                html += '<div class="order-card" data-id="' + escapeHtml(order.id) + '">';
+                html += '<div class="order-line">';
+                html += '<span class="order-title">' + escapeHtml(order.name || 'Без названия') + '</span>';
+                html += '<span class="badge ' + statusClass + '">' + statusText + '</span>';
+                html += '</div>';
+                html += '<div class="order-sub">';
+                html += '<span>' + (order.status === 'completed' ? 'Чистая прибыль: ' : 'Плановая прибыль: ') + '<strong class="order-profit-val">' + formatRub(displayProfit) + '</strong></span>';
+                if (reserveAmount > 0) html += '<span>Резерв: ' + formatRub(reserveAmount) + '</span>';
+                html += '</div>';
+                if (order.details) {
+                    var shortDetails = String(order.details).length > 160 ? String(order.details).slice(0, 160) + '…' : String(order.details);
+                    html += '<div class="order-notes">' + escapeHtml(shortDetails) + '</div>';
+                }
+                html += '</div>';
+            });
+            html += '</div>';
+        });
+
+        container.innerHTML = html;
+        document.querySelectorAll('.order-card').forEach(function(el) {
+            el.addEventListener('click', function(e) {
+                openOrderModal(el.getAttribute('data-id'), e.currentTarget);
+            });
+        });
+    }
+
+    var orderModal = document.getElementById('orderModal');
+    var orderNameInput = document.getElementById('orderName');
+    var orderProfitInput = document.getElementById('orderProfit');
+    var orderStatusSelect = document.getElementById('orderStatus');
+    var orderDetailsInput = document.getElementById('orderDetails');
+    var modalTitle = document.getElementById('modalTitle');
+    var deleteBtn = document.getElementById('deleteOrderBtn');
+
+    function openOrderModal(orderId, triggerEl) {
+        currentEditId = orderId || null;
+        if (!currentEditId) {
+            modalTitle.textContent = 'Новый заказ';
+            orderNameInput.value = '';
+            orderProfitInput.value = '';
+            orderStatusSelect.value = 'active';
+            orderDetailsInput.value = '';
+            deleteBtn.style.display = 'none';
+        } else {
+            var found = orders.find(function(o){ return o.id === currentEditId; });
+            if (!found) return;
+            modalTitle.textContent = 'Редактировать заказ';
+            orderNameInput.value = found.name || '';
+            orderProfitInput.value = Number(found.profit) || 0;
+            orderStatusSelect.value = found.status || 'active';
+            orderDetailsInput.value = found.details || '';
+            deleteBtn.style.display = 'block';
+        }
+        openModalEl(orderModal, triggerEl);
+    }
+
+    function saveCalculationAsOrder(e) {
+        if (!lastCalculation) {
+            showToast('Сначала выполните расчёт');
+            return;
+        }
+        currentEditId = null;
+        modalTitle.textContent = 'Заказ из расчёта';
+        orderNameInput.value = 'Аквариум ' + lastCalculation.Lmm + '×' + lastCalculation.Wmm + '×' + lastCalculation.Hmm;
+        orderProfitInput.value = Math.round(lastCalculation.profit);
+        orderStatusSelect.value = 'active';
+        orderDetailsInput.value = buildCalcDetails(lastCalculation);
+        deleteBtn.style.display = 'none';
+        openModalEl(orderModal, e && e.currentTarget);
+    }
+
+    function closeOrderModal() {
+        closeModalEl(orderModal);
+        currentEditId = null;
+    }
+
+    function saveOrder() {
+        var name = orderNameInput.value.trim() || 'Заказ';
+        var profit = parseFloat(orderProfitInput.value);
+        if (!Number.isFinite(profit)) profit = 0;
+        var status = orderStatusSelect.value;
+        var details = orderDetailsInput.value.trim();
+
+        if (!currentEditId) {
+            orders.push({
+                id: generateId(),
+                name: name,
+                profit: profit,
+                status: status,
+                createdAt: new Date().toISOString(),
+                details: details
+            });
+        } else {
+            var idx = orders.findIndex(function(o){ return o.id === currentEditId; });
+            if (idx !== -1) {
+                orders[idx].name = name;
+                orders[idx].profit = profit;
+                orders[idx].status = status;
+                orders[idx].details = details;
+            }
+        }
+        saveOrders();
+        renderOrders();
+        closeOrderModal();
+        showToast('Заказ сохранён');
+    }
+
+    function deleteOrder() {
+        if (!currentEditId) return;
+        var idx = orders.findIndex(function(o){ return o.id === currentEditId; });
+        if (idx === -1) return;
+        if (!confirm('Удалить этот заказ?')) return;
+        orders.splice(idx, 1);
+        saveOrders();
+        renderOrders();
+        closeOrderModal();
+        showToast('Заказ удалён');
+    }
+
+    function exportJsonBackup() {
+        var payload = {
+            version: 2,
+            exportedAt: new Date().toISOString(),
+            orders: orders,
+            glassSpecs: glassSpecs,
+            coefficients: coeffs
+        };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        var dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = 'aquarium-backup-' + dateStr + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Резервная копия скачана');
+    }
+
+    function handleImportJsonFile(e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(evt) {
+            var parsed = safeParse(evt.target.result, null);
+            if (!parsed || typeof parsed !== 'object') {
+                showToast('Некорректный JSON-файл');
+                return;
+            }
+            if (Array.isArray(parsed.orders)) {
+                orders = parsed.orders.map(function(item) {
+                    return {
+                        id: item && item.id ? String(item.id) : generateId(),
+                        name: item && item.name ? String(item.name) : 'Заказ',
+                        profit: Number.isFinite(Number(item && item.profit)) ? Number(item.profit) : 0,
+                        status: item && item.status === 'completed' ? 'completed' : 'active',
+                        createdAt: item && item.createdAt ? item.createdAt : new Date().toISOString(),
+                        details: item && item.details ? String(item.details) : ''
+                    };
+                });
+                saveOrders();
+                renderOrders();
+            }
+            if (parsed.glassSpecs && typeof parsed.glassSpecs === 'object') {
+                Object.keys(DEFAULT_GLASS_SPECS).forEach(function(k) {
+                    var src = parsed.glassSpecs[k];
+                    if (src && typeof src === 'object') {
+                        if (Number.isFinite(Number(src.glassPrice)) && Number(src.glassPrice) >= 0) glassSpecs[k].glassPrice = Number(src.glassPrice);
+                        if (Number.isFinite(Number(src.edgePrice)) && Number(src.edgePrice) >= 0) glassSpecs[k].edgePrice = Number(src.edgePrice);
+                    }
+                });
+                saveGlassSpecs();
+            } else if (parsed.glassPrices && typeof parsed.glassPrices === 'object') {
+                Object.keys(DEFAULT_GLASS_SPECS).forEach(function(k) {
+                    var val = Number(parsed.glassPrices[k]);
+                    if (Number.isFinite(val) && val >= 0) glassSpecs[k].glassPrice = val;
+                });
+                saveGlassSpecs();
+            }
+            if (parsed.coefficients && typeof parsed.coefficients === 'object') {
+                if (Number.isFinite(Number(parsed.coefficients.markup)) && Number(parsed.coefficients.markup) >= 1) coeffs.markup = Number(parsed.coefficients.markup);
+                if (Number.isFinite(Number(parsed.coefficients.wastePct)) && Number(parsed.coefficients.wastePct) >= 0) coeffs.wastePct = Number(parsed.coefficients.wastePct);
+                if (Number.isFinite(Number(parsed.coefficients.tubePrice)) && Number(parsed.coefficients.tubePrice) >= 0) coeffs.tubePrice = Number(parsed.coefficients.tubePrice);
+                if (Number.isFinite(Number(parsed.coefficients.consumables)) && Number(parsed.coefficients.consumables) >= 0) coeffs.consumables = Number(parsed.coefficients.consumables);
+                if (Number.isFinite(Number(parsed.coefficients.reservePct)) && Number(parsed.coefficients.reservePct) >= 0) coeffs.reservePct = Number(parsed.coefficients.reservePct);
+                saveCoeffs();
+            }
+            calculate();
+            showToast('Данные импортированы');
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    }
+
+    function switchScreen(screenId) {
+        document.getElementById('calculatorScreen').classList.remove('active');
+        document.getElementById('ordersScreen').classList.remove('active');
+        document.getElementById(screenId + 'Screen').classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(function(btn) {
+            btn.classList.toggle('active', btn.getAttribute('data-screen') === screenId);
+        });
+        if (screenId === 'orders') renderOrders();
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+    document.getElementById('resetInputsBtn').addEventListener('click', resetInputs);
+    ['length','width','height'].forEach(function(id){ document.getElementById(id).addEventListener('input', calculate); });
+    document.getElementById('thicknessSelect').addEventListener('change', calculate);
+    document.getElementById('seamSelect').addEventListener('change', calculate);
+    document.getElementById('braceWidthSelect').addEventListener('change', calculate);
+    document.getElementById('processingCheckbox').addEventListener('change', calculate);
+
+    document.getElementById('glassPricesBtn').addEventListener('click', openGlassPrices);
+    document.getElementById('saveGlassPricesBtn').addEventListener('click', saveGlassPricesFromModal);
+    document.getElementById('cancelGlassPricesBtn').addEventListener('click', closeGlassPrices);
+    document.getElementById('resetGlassPricesBtn').addEventListener('click', resetGlassPrices);
+
+    document.getElementById('coefficientsBtn').addEventListener('click', openCoefficients);
+    document.getElementById('saveCoefBtn').addEventListener('click', saveCoefficientsFromModal);
+    document.getElementById('cancelCoefBtn').addEventListener('click', closeCoefficients);
+    document.getElementById('resetCoefBtn').addEventListener('click', resetCoefficients);
+
+    document.getElementById('copyQuoteBtn').addEventListener('click', copyCalculationQuote);
+    document.getElementById('saveCalcAsOrderBtn').addEventListener('click', saveCalculationAsOrder);
+
+    document.getElementById('addOrderBtn').addEventListener('click', function(e){ openOrderModal(null, e.currentTarget); });
+    document.getElementById('saveOrderBtn').addEventListener('click', saveOrder);
+    document.getElementById('cancelOrderBtn').addEventListener('click', closeOrderModal);
+    document.getElementById('deleteOrderBtn').addEventListener('click', deleteOrder);
+
+    document.getElementById('orderSearchInput').addEventListener('input', renderOrders);
+    document.getElementById('orderStatusFilter').addEventListener('change', renderOrders);
+    document.getElementById('exportJsonBtn').addEventListener('click', exportJsonBackup);
+    document.getElementById('importJsonBtn').addEventListener('click', function(){
+        document.getElementById('importJsonFile').click();
+    });
+    document.getElementById('importJsonFile').addEventListener('change', handleImportJsonFile);
+
+    document.querySelectorAll('.nav-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(){ switchScreen(this.getAttribute('data-screen')); });
+    });
+
+    document.querySelectorAll('.modal').forEach(function(m) {
+        m.addEventListener('click', function(e) {
+            if (e.target === m) {
+                if (m.id === 'orderModal') closeOrderModal();
+                else if (m.id === 'glassPricesModal') closeGlassPrices();
+                else if (m.id === 'coefficientsModal') closeCoefficients();
+            }
+        });
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeOrderModal();
+            closeGlassPrices();
+            closeCoefficients();
+        }
+    });
+
+    loadSettings();
+    loadOrders();
+    calculate();
+})();
+</script>
+</body>
+</html>
